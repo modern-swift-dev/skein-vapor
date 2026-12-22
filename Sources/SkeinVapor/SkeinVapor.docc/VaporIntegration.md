@@ -34,7 +34,7 @@ struct GreetingService: Sendable {
     }
 }
 
-let backendModule = module {
+@MainActor let backendModule = module {
     nonisolatedScoped(RequestContext.self, scope: VaporRequestScope.self) { resolver in
         RequestContext(request: try resolver.nonisolatedGet(Request.self))
     }

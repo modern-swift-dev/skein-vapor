@@ -5,6 +5,10 @@ description: "Configure Skein in Vapor, resolve dependencies, and manage request
 
 # SkeinVapor documentation
 
+## [Getting started](/docs/skein-vapor/documentation/getting-started/)
+
+Install the packages, configure a Vapor app, and resolve your first service.
+
 ## [Vapor integration](/docs/skein-vapor/api/skein-vapor/documentation/skeinvapor/vaporintegration/)
 
 Configure the application, resolve services, and manage request scopes and asynchronous shutdown.

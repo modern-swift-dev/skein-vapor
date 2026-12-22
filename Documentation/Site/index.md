@@ -7,7 +7,7 @@ description: "Skein dependency injection for Vapor applications on macOS and Lin
 
 Skein integration for Vapor 4 applications on macOS 15 and Linux. Use application-level resolution, request scopes, request injection, and asynchronous resource cleanup.
 
-[Integration guide](/docs/skein-vapor/api/skein-vapor/documentation/skeinvapor/vaporintegration/) · [API reference](/docs/skein-vapor/api/skein-vapor/documentation/skeinvapor/) · [View on GitHub ↗](https://github.com/modern-swift-dev/skein-vapor)
+[Get started](/docs/skein-vapor/documentation/getting-started/) · [Integration guide](/docs/skein-vapor/api/skein-vapor/documentation/skeinvapor/vaporintegration/) · [API reference](/docs/skein-vapor/api/skein-vapor/documentation/skeinvapor/) · [View on GitHub ↗](https://github.com/modern-swift-dev/skein-vapor)
 
 ## Installation
 
