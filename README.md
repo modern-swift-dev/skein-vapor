@@ -12,7 +12,7 @@ Add this repository as a Swift package dependency, then add its product to your 
 .product(name: "SkeinVapor", package: "skein-vapor")
 ```
 
-SkeinVapor depends on [Skein](https://github.com/modern-swift-dev/skein-swift) 1.0.4 or later and pins Vapor 4.122.0. It uses Swift 6.0 language mode. Applications importing Skein directly should also declare its package and product dependency.
+SkeinVapor depends on [Skein](https://github.com/modern-swift-dev/skein-swift) 1.2.0 or later and pins Vapor 4.122.4. It requires Swift 6.4 and uses the Swift 6 language mode. Applications importing Skein directly should also declare its package and product dependency.
 
 See the [integration guide](Sources/SkeinVapor/SkeinVapor.docc/VaporIntegration.md) for configuration, resolution, request scope behavior, and shutdown requirements.
 

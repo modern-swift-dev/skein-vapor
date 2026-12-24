@@ -13,8 +13,8 @@ Add these packages to your `Package.swift`:
 
 ```swift
 .package(url: "https://github.com/modern-swift-dev/skein-vapor.git", from: "{{version}}"),
-.package(url: "https://github.com/modern-swift-dev/skein-swift.git", from: "1.0.4"),
-.package(url: "https://github.com/vapor/vapor.git", exact: "4.122.0")
+.package(url: "https://github.com/modern-swift-dev/skein-swift.git", from: "1.2.0"),
+.package(url: "https://github.com/vapor/vapor.git", exact: "4.122.4")
 ```
 
 Then add the products to your app target:
@@ -25,7 +25,7 @@ Then add the products to your app target:
 .product(name: "Vapor", package: "vapor")
 ```
 
-SkeinVapor pins Vapor 4.122.0, so your app cannot use another Vapor version.
+SkeinVapor pins Vapor 4.122.4, so your app cannot use another Vapor version.
 
 ## Configure Skein
 

@@ -9,7 +9,8 @@
             let scope = try application.createScope(
                 VaporRequestScope.self,
                 id: ObjectIdentifier(request),
-                seeding: request
+                seeding: request,
+                as: Request.self
             )
             request.storage[SkeinRequestScopeStorageKey.self] = scope
 
