@@ -1,4 +1,4 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.4
 
 import PackageDescription
 
@@ -15,8 +15,8 @@ let package = Package(
         .library(name: "SkeinVapor", targets: ["SkeinVapor"])
     ],
     dependencies: [
-        .package(url: "https://github.com/modern-swift-dev/skein-swift", from: "1.0.4"),
-        .package(url: "https://github.com/vapor/vapor.git", exact: "4.122.0"),
+        .package(url: "https://github.com/modern-swift-dev/skein-swift", from: "1.2.0"),
+        .package(url: "https://github.com/vapor/vapor.git", exact: "4.122.4"),
         .package(url: "https://github.com/swiftlang/swift-docc-plugin", exact: "1.5.0")
     ],
     targets: [

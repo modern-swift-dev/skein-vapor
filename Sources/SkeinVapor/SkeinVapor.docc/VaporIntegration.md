@@ -11,7 +11,7 @@ Add both products to the application target:
 .product(name: "SkeinVapor", package: "skein-vapor")
 ```
 
-The integration pins Vapor `4.122.0`. SkeinVapor requires Skein 1.0.4 or later from its GitHub repository and retains the Swift 6.0 baseline and existing Apple deployment targets. The integration is active on macOS 15 and Linux.
+The integration pins Vapor `4.122.4`. SkeinVapor requires Skein 1.2.0 or later from its GitHub repository and needs Swift 6.4. The Apple deployment targets are unchanged. The integration is active on macOS 15 and Linux.
 
 ## Configure the application
 
