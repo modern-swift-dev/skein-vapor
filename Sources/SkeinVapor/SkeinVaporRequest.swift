@@ -24,7 +24,7 @@
         ///   middleware chain, or a Skein resolution error.
         public func get<Service: Sendable>(
             _ type: Service.Type,
-            qualifier: (any SkeinQualifier)? = nil
+            qualifier: any SkeinQualifier? = nil
         ) throws -> Service {
             try scope().nonisolatedGet(type, qualifier: qualifier)
         }
@@ -36,7 +36,7 @@
         /// - Throws: ``SkeinVaporError/requestScopeUnavailable`` outside the active
         ///   middleware chain, or a Skein resolution error.
         public func get<Service: Sendable>(
-            qualifier: (any SkeinQualifier)? = nil
+            qualifier: any SkeinQualifier? = nil
         ) throws -> Service {
             try get(Service.self, qualifier: qualifier)
         }
@@ -53,7 +53,7 @@
         public func get<Service: Sendable, Arguments: Sendable>(
             _ type: Service.Type = Service.self,
             arguments: Arguments,
-            qualifier: (any SkeinQualifier)? = nil
+            qualifier: any SkeinQualifier? = nil
         ) throws -> Service {
             try scope().nonisolatedGet(type, arguments: arguments, qualifier: qualifier)
         }
@@ -68,7 +68,7 @@
         ///   middleware chain, or a Skein resolution error.
         public func actorGet<Service: Sendable>(
             _ type: Service.Type,
-            qualifier: (any SkeinQualifier)? = nil
+            qualifier: any SkeinQualifier? = nil
         ) async throws -> Service {
             try await scope().actorGet(type, qualifier: qualifier)
         }
@@ -80,7 +80,7 @@
         /// - Throws: ``SkeinVaporError/requestScopeUnavailable`` outside the active
         ///   middleware chain, or a Skein resolution error.
         public func actorGet<Service: Sendable>(
-            qualifier: (any SkeinQualifier)? = nil
+            qualifier: any SkeinQualifier? = nil
         ) async throws -> Service {
             try await actorGet(Service.self, qualifier: qualifier)
         }
@@ -97,7 +97,7 @@
         public func actorGet<Service: Sendable, Arguments: Sendable>(
             _ type: Service.Type = Service.self,
             arguments: Arguments,
-            qualifier: (any SkeinQualifier)? = nil
+            qualifier: any SkeinQualifier? = nil
         ) async throws -> Service {
             try await scope().actorGet(type, arguments: arguments, qualifier: qualifier)
         }

@@ -80,7 +80,7 @@
         ///   been initialized, or a Skein resolution error.
         public func get<Service: Sendable>(
             _ type: Service.Type,
-            qualifier: (any SkeinQualifier)? = nil
+            qualifier: any SkeinQualifier? = nil
         ) throws -> Service {
             try configuredApplication().nonisolatedGet(type, qualifier: qualifier)
         }
@@ -92,7 +92,7 @@
         /// - Throws: ``SkeinVaporError/applicationNotInitialized`` when Skein has not
         ///   been initialized, or a Skein resolution error.
         public func get<Service: Sendable>(
-            qualifier: (any SkeinQualifier)? = nil
+            qualifier: any SkeinQualifier? = nil
         ) throws -> Service {
             try get(Service.self, qualifier: qualifier)
         }
@@ -109,7 +109,7 @@
         public func get<Service: Sendable, Arguments: Sendable>(
             _ type: Service.Type = Service.self,
             arguments: Arguments,
-            qualifier: (any SkeinQualifier)? = nil
+            qualifier: any SkeinQualifier? = nil
         ) throws -> Service {
             try configuredApplication().nonisolatedGet(
                 type,
@@ -128,7 +128,7 @@
         ///   been initialized, or a Skein resolution error.
         public func actorGet<Service: Sendable>(
             _ type: Service.Type,
-            qualifier: (any SkeinQualifier)? = nil
+            qualifier: any SkeinQualifier? = nil
         ) async throws -> Service {
             try await configuredApplication().actorGet(type, qualifier: qualifier)
         }
@@ -140,7 +140,7 @@
         /// - Throws: ``SkeinVaporError/applicationNotInitialized`` when Skein has not
         ///   been initialized, or a Skein resolution error.
         public func actorGet<Service: Sendable>(
-            qualifier: (any SkeinQualifier)? = nil
+            qualifier: any SkeinQualifier? = nil
         ) async throws -> Service {
             try await actorGet(Service.self, qualifier: qualifier)
         }
@@ -157,7 +157,7 @@
         public func actorGet<Service: Sendable, Arguments: Sendable>(
             _ type: Service.Type = Service.self,
             arguments: Arguments,
-            qualifier: (any SkeinQualifier)? = nil
+            qualifier: any SkeinQualifier? = nil
         ) async throws -> Service {
             try await configuredApplication().actorGet(
                 type,
