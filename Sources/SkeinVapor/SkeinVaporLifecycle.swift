@@ -12,6 +12,8 @@
         }
 
         func shutdownAsync(_ application: Application) async {
+            // Vapor stops its server after the lifecycle handlers, so running requests would lose their scope.
+            await application.server.shutdown()
             await self.application.close()
         }
     }

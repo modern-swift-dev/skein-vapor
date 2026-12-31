@@ -83,16 +83,9 @@ Do not resolve services in an `onClose` closure: `app.skein.get()` throws a Skei
 
 ## Let running requests finish
 
-Vapor stops its HTTP server at the end of `asyncShutdown()`, after Skein has closed. A request that still runs then loses its scope, and it fails when it resolves a service. A new request fails too. Stop the server first. It stops accepting requests and waits for the running ones, up to its [`shutdownTimeout`](https://api.vapor.codes/vapor/httpserver/configuration/):
+`asyncShutdown()` stops the HTTP server before Skein closes. The server accepts no new requests and waits for the running ones, up to its [`shutdownTimeout`](https://api.vapor.codes/vapor/httpserver/configuration/), which is 10 seconds by default. A request that runs longer loses its scope, and it fails when it resolves a service.
 
-```swift
-func shutDown(_ app: Application) async throws {
-    await app.server.shutdown()
-    try await app.asyncShutdown()
-}
-```
-
-Call this function in your entry point instead of `asyncShutdown()`.
+Lifecycle handlers that you register after `initialize` shut down before the server stops. If running requests need them, call `await app.server.shutdown()` before `asyncShutdown()`.
 
 ## Order it with your lifecycle handlers
 

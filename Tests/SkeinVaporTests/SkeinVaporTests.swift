@@ -287,6 +287,47 @@
             try await app.asyncShutdown()
         }
 
+        func testRunningRequestFinishesBeforeSkeinClosesAtShutdown() async throws {
+            let app = try await Application.make(.testing)
+            app.middleware = .init()
+            let gate = InitializationGate()
+            let recorder = DisposalRecorder()
+            let id = UUID()
+            try await app.skein.initialize {
+                module {
+                    nonisolatedSingle(
+                        UUID.self,
+                        onClose: { value in await recorder.append(value) },
+                        provider: { _ in id }
+                    )
+                }
+            }
+            app.get("slow") { request in
+                await gate.wait()
+                let value: UUID = try request.skein.get()
+                return value.uuidString
+            }
+            try await app.server.start(address: .hostname("127.0.0.1", port: 0))
+            let port = try XCTUnwrap(app.http.server.shared.localAddress?.port)
+
+            let url = try XCTUnwrap(URL(string: "http://127.0.0.1:\(port)/slow"))
+            let response = Task { try await URLSession.shared.data(from: url) }
+            await gate.waitUntilEntered()
+            let shutdown = Task { try await app.asyncShutdown() }
+            // Gives the shutdown time to close Skein, which it must not do while the request runs.
+            try await Task.sleep(for: .milliseconds(200))
+            let disposedWhileRunning = await recorder.snapshot()
+            await gate.open()
+
+            let (body, metadata) = try await response.value
+            try await shutdown.value
+            XCTAssertEqual((metadata as? HTTPURLResponse)?.statusCode, 200)
+            XCTAssertEqual(body, Data(id.uuidString.utf8))
+            XCTAssertEqual(disposedWhileRunning, [])
+            let disposedAtEnd = await recorder.snapshot()
+            XCTAssertEqual(disposedAtEnd, [id])
+        }
+
         func testVaporShutdownClosesApplicationSingletons() async throws {
             let app = try await Application.make(.testing)
             app.middleware = .init()

@@ -19,7 +19,8 @@
         ///
         /// Pass `nil` for `validation` to use lazy, unvalidated construction.
         /// The middleware is inserted at the beginning of Vapor's middleware chain.
-        /// Application resources are disposed when Vapor invokes `asyncShutdown()`.
+        /// Application resources are disposed when Vapor invokes `asyncShutdown()`, after its server
+        /// has stopped and the running requests have finished.
         /// Concurrent initialization attempts are rejected while startup is in progress.
         /// Resolution remains unavailable until startup succeeds; failed startup can be retried.
         ///
