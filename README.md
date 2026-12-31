@@ -9,8 +9,8 @@ SkeinVapor connects [Skein](https://github.com/modern-swift-dev/skein-swift), a 
 SkeinVapor requires exactly Vapor 4.122.4, so your app can't use another Vapor version. It requires Swift 6.4 and runs on macOS 15 and Linux.
 
 ```swift title="Package.swift"
-.package(url: "https://github.com/modern-swift-dev/skein-vapor.git", from: "1.1.0"),
-.package(url: "https://github.com/modern-swift-dev/skein-swift.git", from: "1.2.0"),
+.package(url: "https://github.com/modern-swift-dev/skein-vapor.git", from: "1.2.0"),
+.package(url: "https://github.com/modern-swift-dev/skein-swift.git", from: "1.3.0"),
 .package(url: "https://github.com/vapor/vapor.git", exact: "4.122.4")
 ```
 

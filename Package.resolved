@@ -1,5 +1,5 @@
 {
-  "originHash" : "60a0f818481aebfeddb924658c70e33218699600c113b9a910953490da9a4a4f",
+  "originHash" : "b4e6f0a8c258fac024d078fcffd8374e3ca62c5d28d79b313606707bc4364405",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/modern-swift-dev/skein-swift",
       "state" : {
-        "revision" : "d3a95701fd93b57f10911748c631a145b5f1b126",
-        "version" : "1.2.0"
+        "revision" : "59c7c266e299d194e30e1210ef7b3f41cb40b947",
+        "version" : "1.3.0"
       }
     },
     {

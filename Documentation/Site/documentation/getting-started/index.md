@@ -15,7 +15,7 @@ Add these packages to your `Package.swift`:
 
 ```swift title="Package.swift"
 .package(url: "https://github.com/modern-swift-dev/skein-vapor.git", from: "{{version}}"),
-.package(url: "https://github.com/modern-swift-dev/skein-swift.git", from: "1.2.0"),
+.package(url: "https://github.com/modern-swift-dev/skein-swift.git", from: "1.3.0"),
 .package(url: "https://github.com/vapor/vapor.git", exact: "4.122.4")
 ```
 
