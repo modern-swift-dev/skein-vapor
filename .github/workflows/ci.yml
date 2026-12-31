@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-24.04
     container: swift:6.4
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: swift test
       - name: Compile documentation examples
         run: bash Scripts/check-documentation-examples.sh
