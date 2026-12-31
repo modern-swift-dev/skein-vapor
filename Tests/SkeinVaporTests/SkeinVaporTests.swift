@@ -3,6 +3,9 @@
     import SkeinVapor
     import Vapor
     import XCTest
+    #if canImport(FoundationNetworking)
+        import FoundationNetworking
+    #endif
 
     @MainActor final class SkeinVaporTests: XCTestCase {
         func testMissingApplicationAndRequestScopeProduceTypedErrors() async throws {
