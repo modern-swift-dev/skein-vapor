@@ -6,6 +6,7 @@ The `SkeinVapor` product integrates Skein with Vapor 4.122 on macOS and Linux. I
 
 Add both products to the application target:
 
+<!-- not compiled: a part of Package.swift -->
 ```swift
 .product(name: "Skein", package: "skein-swift"),
 .product(name: "SkeinVapor", package: "skein-vapor")
@@ -73,16 +74,7 @@ Calling an application resolver before initialization throws `SkeinVaporError.ap
 
 ## Lifetime and shutdown
 
-The request scope closes after the downstream middleware and route handler return, whether they succeed or throw. Scoped `onClose` callbacks run at that point. Vapor closes the application-level Skein container during asynchronous application shutdown, disposing active scopes and singletons with Skein's normal ordering guarantees.
+The request scope closes after the downstream middleware and route handler return, and the `onClose` callbacks of its services run then. Vapor closes the application's services during `asyncShutdown()`. The website has a guide for each:
 
-Use Vapor's asynchronous application lifecycle so Skein can await asynchronous disposal:
-
-```swift
-let app = try await Application.make(.production)
-// Configure and run the application.
-try await app.asyncShutdown()
-```
-
-In an async entry point, prefer an explicit `try await app.asyncShutdown()` on every exit path. Vapor's legacy synchronous `shutdown()` cannot safely wait for actor- or event-loop-isolated Skein disposers; the integration logs a warning when that path is used and does not promise deterministic cleanup.
-
-A streamed response body can execute after its route handler has returned. Do not capture or resolve request-scoped services from a streaming body callback; its Skein scope is already closed. Application singletons may still be used if their own concurrency requirements permit it.
+- [Use request scopes](https://modern-swift-dev.github.io/docs/skein-vapor/documentation/request-scopes/): where the scope exists, streaming responses, and `onClose`.
+- [Shut down and release resources](https://modern-swift-dev.github.io/docs/skein-vapor/documentation/shutdown/): the entry point, the order of disposal, and why not to use `shutdown()`.

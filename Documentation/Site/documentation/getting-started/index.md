@@ -1,17 +1,19 @@
 ---
-title: "Getting started · SkeinVapor"
-description: "Install SkeinVapor, configure Skein in a Vapor app, and resolve dependencies in a route."
+title: "Getting started"
+description: "Install SkeinVapor, configure Skein in a Vapor app, and resolve a service in a route."
 ---
 
 # Getting started
 
-SkeinVapor lets a Vapor app build its services with [Skein](/docs/skein-swift/documentation/). You register services once at startup, then ask for them in your routes. It runs on macOS 15 and Linux.
+Add SkeinVapor to a Vapor app, register a service, and use it in a route.
 
 ## Install
 
+SkeinVapor requires exactly Vapor 4.122.4. Your app can't use another Vapor version with it.
+
 Add these packages to your `Package.swift`:
 
-```swift
+```swift title="Package.swift"
 .package(url: "https://github.com/modern-swift-dev/skein-vapor.git", from: "{{version}}"),
 .package(url: "https://github.com/modern-swift-dev/skein-swift.git", from: "1.2.0"),
 .package(url: "https://github.com/vapor/vapor.git", exact: "4.122.4")
@@ -19,17 +21,15 @@ Add these packages to your `Package.swift`:
 
 Then add the products to your app target:
 
-```swift
+```swift title="Package.swift"
 .product(name: "SkeinVapor", package: "skein-vapor"),
 .product(name: "Skein", package: "skein-swift"),
 .product(name: "Vapor", package: "vapor")
 ```
 
-SkeinVapor pins Vapor 4.122.4, so your app cannot use another Vapor version.
+## Register services
 
-## Configure Skein
-
-Services go in a module. Call `app.skein.initialize` once, while you configure the app and before it starts:
+Services go in a Skein [module](/docs/skein-swift/api/skein/documentation/skein/modulesandprotocolbindings/):
 
 ```swift
 import Skein
@@ -45,23 +45,31 @@ struct Greeter: Sendable {
 @MainActor let services = module {
     nonisolatedSingle(Greeter.self) { _ in Greeter() }
 }
+```
 
+`nonisolatedSingle` creates one `Greeter` for the whole app. Request handlers run concurrently, so register what they resolve with the `nonisolated...` functions. See [concurrency and isolation](/docs/skein-swift/api/skein/documentation/skein/concurrencyandlimitations/).
+
+## Configure Skein
+
+Call `app.skein.initialize` once, while you configure the app and before it starts:
+
+```swift
 func configure(_ app: Application) async throws {
     try await app.skein.initialize {
         services
     }
-    try routes(app)
+    routes(app)
 }
 ```
 
-`nonisolatedSingle` creates one `Greeter` for the whole app. Use the `nonisolated...` registrations for services that request handlers resolve.
+It builds the Skein application and adds the middleware that creates a scope for each request.
 
 ## Resolve in a route
 
 Use `request.skein.get()` and give the result a type, so Skein knows what you want:
 
 ```swift
-func routes(_ app: Application) throws {
+func routes(_ app: Application) {
     app.get("hello", ":name") { request async throws -> String in
         let greeter: Greeter = try request.skein.get()
         return greeter.greet(try request.parameters.require("name"))
@@ -69,77 +77,56 @@ func routes(_ app: Application) throws {
 }
 ```
 
-Outside a request, for example in a startup task, use `app.skein.get()` instead. It cannot resolve request-scoped services.
+Outside a request, for example in a startup task, use `app.skein.get()`. It can't resolve request-scoped services. Before `initialize` succeeds, it throws `SkeinVaporError.applicationNotInitialized`.
+
+For qualifiers, factory arguments, and services on a global actor, see [resolve services](/docs/skein-vapor/api/skein-vapor/documentation/skeinvapor/vaporintegration/). If the argument type of a factory is a protocol, write that type in the call: `get(arguments: value as any Named)`.
+
+## Check services at startup
+
+`initialize` validates the [declared roots](/docs/skein-swift/api/skein/documentation/skein/lifecycleanderrors/) of your modules and creates the eager ones. It checks the roots and what they depend on, and nothing else. It can look only into registrations with a constructor, `using:`. A closure passes unchecked. Mark the services that your routes need, so a missing dependency stops the startup and not a request:
+
+<!-- separate example -->
+```swift
+import Skein
+import SkeinVapor
+import Vapor
+
+struct Clock: Sendable {}
+
+struct Scheduler: Sendable {
+    let clock: Clock
+}
+
+@MainActor let checkedServices = module {
+    nonisolatedSingle(Clock.self) { _ in Clock() }
+    nonisolatedSingle(Scheduler.self, using: Scheduler.init)
+        .root()
+}
+```
+
+Pass `validation: nil` to skip the check. Eager services are then created when they are first used, like the others:
+
+```swift
+func configureWithoutValidation(_ app: Application) async throws {
+    try await app.skein.initialize(validation: nil) {
+        checkedServices
+    }
+}
+```
+
+A second call to `initialize` throws `SkeinVaporError.applicationAlreadyInitialized`, also while the first call still runs. After a failed call, you can call it again.
 
 ## Use a request scope
 
-Some services should live for one request only, such as one that records what happened during it. Register them with `VaporRequestScope`. They can ask for the current `Request`:
-
-```swift
-struct RequestAudit: Sendable {
-    let request: Request
-
-    func record(_ action: String) {
-        request.logger.info("\(action) on \(request.url.path)")
-    }
-}
-
-@MainActor let requestServices = module {
-    nonisolatedScoped(
-        RequestAudit.self,
-        scope: VaporRequestScope.self,
-        onClose: { audit in audit.request.logger.debug("Request audit closed") },
-        provider: { resolver in
-            RequestAudit(request: try resolver.nonisolatedGet(Request.self))
-        }
-    )
-}
-```
-
-Add the module at startup, next to `services`:
-
-```swift
-try await app.skein.initialize {
-    services
-    requestServices
-}
-```
-
-In a route, resolve it the same way:
-
-```swift
-app.post("orders") { request async throws -> HTTPStatus in
-    let audit: RequestAudit = try request.skein.get()
-    audit.record("Created an order")
-    return .created
-}
-```
-
-Within one request you always get the same `RequestAudit`. The next request gets a new one. `onClose` runs after the route handler returns or throws. A streaming response body runs later, so it must not use request-scoped services.
+A service can live for one request only, and it can use the current `Request`. See [use request scopes](/docs/skein-vapor/documentation/request-scopes/).
 
 ## Shut down
 
-Shut the app down with `asyncShutdown()`. Skein then closes its services and waits for their cleanup. The older `shutdown()` cannot do that. In your entry point, call it on the success and the failure path:
-
-```swift
-@main
-enum Entrypoint {
-    static func main() async throws {
-        var env = try Environment.detect()
-        try LoggingSystem.bootstrap(from: &env)
-        let app = try await Application.make(env)
-        do {
-            try await configure(app)
-            try await app.execute()
-        } catch {
-            try? await app.asyncShutdown()
-            throw error
-        }
-        try await app.asyncShutdown()
-    }
-}
-```
+After `app.execute()` returns or throws, call `try await app.asyncShutdown()`. Skein then closes its services. See [shut down and release resources](/docs/skein-vapor/documentation/shutdown/).
 
 ## Next
 
-The [integration guide](/docs/skein-vapor/api/skein-vapor/documentation/skeinvapor/vaporintegration/) covers validation, assisted and global-actor resolution, errors, and shutdown rules. The [API reference](/docs/skein-vapor/api/skein-vapor/documentation/skeinvapor/) lists every symbol.
+- [Use request scopes](/docs/skein-vapor/documentation/request-scopes/)
+- [Shut down and release resources](/docs/skein-vapor/documentation/shutdown/)
+- [Vapor integration](/docs/skein-vapor/api/skein-vapor/documentation/skeinvapor/vaporintegration/)
+- [API reference](/docs/skein-vapor/api/skein-vapor/documentation/skeinvapor/)
